@@ -1,0 +1,31 @@
+type: http
+name: discord_alert
+log_level: info
+format: |
+  {
+    "embeds": [
+      {{range $i, $alert := .}}
+      {{if $i}},{{end}}
+      {
+        "title": "🛡️ CrowdSec - Menace Bloquée",
+        "description": "Une menace a été détectée et bannie.",
+        "color": 16007990,
+        "fields": [
+          { "name": "IP Attaquant", "value": "`{{$alert.Source.IP}}`", "inline": true },
+          { "name": "Pays", "value": ":flag_{{ $alert.Source.Cn | lower }}: {{$alert.Source.Cn}}", "inline": true },
+          { "name": "Scénario", "value": "`{{$alert.Scenario}}`", "inline": false },
+          {{if $alert.Events}}
+          {{ $first := index $alert.Events 0 }}
+          { "name": "Preuve (log) :", "value": "```\n{{range $first.Meta}}{{.Key}}: {{.Value}}\n{{end}}```", "inline": false }
+          {{else}}
+          { "name": "Preuve", "value": "*Ban manuel ou sans logs*", "inline": false }
+          {{end}}
+        ]
+      }
+      {{end}}
+    ]
+  }
+url: https://discord.com/api/webhooks/TOKEN_WEBHOOK
+method: POST
+headers:
+  Content-Type: application/json
